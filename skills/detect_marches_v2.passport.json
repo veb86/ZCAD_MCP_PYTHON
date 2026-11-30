@@ -1,0 +1,18 @@
+{
+  "name": "detect_marches_v2", "version": "1.0", "status": "experimental",
+  "category": "analyze",
+  "solves": "лестничные марши: геометрия -> CLIP-память (knn по библиотеке) -> Qwen2.5-VL -> человек; удаление только принятых цепочек, инвариант связности стен",
+  "triggers": [
+    "перед rooms_by_floodfill, если на плане есть лестницы",
+    "замена detect_stair_marches (legacy, удалял стены)"
+  ],
+  "not_for": ["контур лестничной клетки (будущий detect_stairwells)"],
+  "input": {"params": ["apply", "library (library/vectors.jsonl)", "t_accept 0.28", "t_reject 0.40", "margin 0.04", "vlm_url/model/timeout"]},
+  "output": {"clusters": "[{bbox, verdict, chains:[{bbox,d_stair,d_neg,verdict}], crop}]", "review": "unsure -> кроп человеку"},
+  "recipes": [
+    {"problem": "серая зона", "how": "near-tie (разница < margin) идёт в VLM; VLM-accept пишется в библиотеку как серебро (library_add provenance=vlm)"},
+    {"problem": "защита стен", "how": "сущности, присоединённые к стеновой сети (Основная/Перегородки/Фасад), не удаляются; стеновые слои исключены из удаления"}
+  ],
+  "verified_on": "plan3 (2/2 кластера, стены 141/263 целы, нижний марш полностью после обучения)",
+  "changelog": [{"v": "1.0", "what": "вердикт по цепочкам; near-tie->VLM; silver auto-add; wall-connectivity invariant"}]
+}

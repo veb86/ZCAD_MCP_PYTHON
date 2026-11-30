@@ -1,0 +1,63 @@
+{
+ "name": "rooms_by_floodfill",
+ "version": "2.6",
+ "status": "stable",
+ "category": "analyze",
+ "solves": "контуры помещений (полигоны) по растру стен и маркерам; устойчив к проёмам и сложным формам",
+ "triggers": [
+  "нужны зоны/контуры помещений",
+  "векторный анализ (extract_room_faces) споткнулся о проёмы",
+  "план с кривыми стенами (all_angles) или ARC-стенами",
+  "маркеры-INSERT вместо кружков с выносками"
+ ],
+ "not_for": [
+  "грязный чертёж без чистки слоёв (сначала рендер пользователю)",
+  "нет маркеров вообще"
+ ],
+ "input": {
+  "dxf": "план",
+  "params": [
+   "px_per_mm",
+   "close_mm",
+   "close_mm_big",
+   "min_area_m2",
+   "all_angles",
+   "exclude_symbols",
+   "label"
+  ]
+ },
+ "output": "zones-контракт (rooms[].label/points/area_m2 + problems[] с кодами-симптомами)",
+ "recipes": [
+  {
+   "problem": "leak (area out of range)",
+   "how": "close_mm_big=2600 (второй проход) или оси из find_walls как заплатки"
+  },
+  {
+   "problem": "no_marker",
+   "how": "кандидаты по выноскам уже внутри; иначе extract_room_zones"
+  },
+  {
+   "problem": "мусор в растре",
+   "how": "detect_symbols -> exclude_symbols"
+  }
+ ],
+ "verified_on": "plan_v5 (building2, building3)",
+ "changelog": [
+  {
+   "v": "2.4",
+   "what": "ARC-стены, маркеры-INSERT, линейное закрытие, защита стеновых слоёв"
+  },
+  {
+   "v": "2.3",
+   "what": "исключение УГО: тела выносок уровня + рамки вокруг текста"
+  },
+  {
+   "v": "2.5",
+   "what": "ПРАВИЛО ВЫНОСКИ зафиксировано: номер помещения = у дальнего конца выноски (значок часто вне комнаты). Уже было в anchor; кейс 1.11 отличил от leak"
+  },
+  {
+   "v": "2.6",
+   "what": "seal_doors (проёмы из detect_doors, линии вдоль стены по wall_angle) + bbox_from_facade (рамка анализа по слоям Фасад/Основная вместо extents). Рецепт: close_mm=900 + seal_doors + bbox_from_facade -> 20/27 площадей в 15% от экспликации, 0 проблем (plan_h). close 400 слишком мал, 1200 перезакрывает"
+  }
+ ]
+}

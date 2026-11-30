@@ -1,0 +1,6 @@
+{
+  "description": "Pass 0 - semantic zoning: extracts room markers (TEXT/MTEXT, layer 'Маркеры помещений' or any TEXT) with insertion points, classifies zones heuristically (1.xx = staircase/shaft service zone, numeric 0.xx = room), and reports marker density clusters (potential sanitary/utility blocks). Output zones [{label,x,y,kind}] feeds find_walls masking and ИИ spot checks.",
+  "sha256": "7246b7ce0dec448fadb121c76deb0ec979ca6e651f487b4c5924272416957a34",
+  "updated_at": 1795724323.8767884,
+  "created_at": 1795724323.8767884
+}

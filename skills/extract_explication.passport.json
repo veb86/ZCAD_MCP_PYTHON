@@ -1,0 +1,12 @@
+{
+  "name": "extract_explication", "version": "1.0", "status": "stable",
+  "category": "analyze",
+  "solves": "сборка разорванной табличной экспликации помещений в строки",
+  "triggers": ["в выделении есть таблица 'Экспликация'", "нужны наименования/площади/категории для зон"],
+  "not_for": ["экспликация без заголовка (подбирать по номерам помещений — новая версия)"],
+  "input": {"dxf": "план+таблица", "params": ["title_hint", "row_tol", "min_x"]},
+  "output": "explication-контракт (rows[]: section/number/name/area/category)",
+  "recipes": [{"problem": "заполнение зон", "how": "слияние по number -> SPACE_ADD_ROOM(name, category)"}],
+  "verified_on": "building3",
+  "changelog": []
+}

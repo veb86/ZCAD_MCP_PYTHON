@@ -1,0 +1,6 @@
+{
+  "description": "Detects informative graphic symbols in the plan BEFORE wall analysis: (1) floor level markers - numeric TEXT like '-1,500'/'±0,000' with a leader line; returns value + target point (where the leader points, for filling room level attributes); (2) stair symbols - regular grids of >=5 short parallel segments (150-600mm) with pitch 150-350mm (marsh steps) clustered with circles/lines into bounding boxes. Segments inside detected symbol bboxes should be excluded from wall raster/graph; level values can fill room variables. Params: layer filter (all by default), level pattern, stair pitch/length windows.",
+  "sha256": "ee8554d98d510c47984e82cfe8126f0b977a617e30f55167d010b70b3fd8497f",
+  "updated_at": 1795892952.5566797,
+  "created_at": 1795892952.5566797
+}

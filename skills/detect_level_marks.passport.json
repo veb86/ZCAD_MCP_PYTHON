@@ -1,0 +1,17 @@
+{
+  "name": "detect_level_marks", "version": "1.0", "status": "stable",
+  "category": "analyze",
+  "solves": "УГО уровня пола (текст + рамка + выноска) удаляются с плана ДО растровых анализаторов — не режут помещения",
+  "triggers": [
+    "перед rooms_by_floodfill/detect_symbols, если на плане есть отметки -1,500 / ±0,000",
+    "вытекания/разрезы зон вдоль выносок уровня"
+  ],
+  "not_for": ["поиск самих помещений"],
+  "input": {"dxf": "план (после detect_boundary)", "params": ["apply (default false — только анализ)", "level_pattern", "frame_w_mm", "frame_h_mm", "leader_tol_mm", "arrow_mm"]},
+  "output": {"markers": "[{value,x,y,target,frame}]", "review": "выноски в полилинии (не удалены)"},
+  "recipes": [
+    {"problem": "протокол", "how": "run(apply=false) -> картинка класса в чат -> «ок» -> run(apply=true) удаляет и сохраняет тот же файл"}
+  ],
+  "verified_on": "plan3 (образец skills/level_floor.dxf)",
+  "changelog": [{"v": "1.0", "what": "детект по образцу level_floor.dxf; удаление TEXT+рамки+выноски+засечки; ограничение границей здания"}]
+}

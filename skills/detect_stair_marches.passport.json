@@ -1,0 +1,53 @@
+{
+ "name": "detect_stair_marches",
+ "version": "1.0",
+ "status": "deprecated",
+ "category": "analyze",
+ "solves": "графика лестничных маршей (ступени + границы + стрелки) удаляется с плана ДО растровых анализаторов — нет фантомных стен в клетках",
+ "triggers": [
+  "перед rooms_by_floodfill, если на плане есть лестницы",
+  "лестничные клетки разрезаны/раздуты из-за ступеней в растре"
+ ],
+ "not_for": [
+  "контур самой клетки (это detect_stairwells, будущее)"
+ ],
+ "input": {
+  "dxf": "план (после detect_boundary)",
+  "params": [
+   "apply (default false)",
+   "seg_len_mm",
+   "pitch_mm",
+   "chain_min",
+   "cluster_gap_mm",
+   "expand_mm",
+   "del_line_max",
+   "del_poly_max",
+   "del_circle_max"
+  ]
+ },
+ "output": {
+  "clusters": "[{bbox}]",
+  "stats": "chains/clusters/entities_to_delete"
+ },
+ "recipes": [
+  {
+   "problem": "протокол",
+   "how": "run(apply=false) -> картинка класса в чат -> «ок» -> run(apply=true) удаляет и сохраняет тот же файл"
+  },
+  {
+   "problem": "защита",
+   "how": "стеновые слои (основн/перегород/фасад/стен/wall) и слои маркеров/разметки не удаляются никогда"
+  }
+ ],
+ "verified_on": "plan3 (образец skills/stairwell.dxf)",
+ "changelog": [
+  {
+   "v": "1.0",
+   "what": "цепочки ступеней (как detect_symbols) -> кластеры -> удаление не-стеновой геометрии в bbox кластера"
+  },
+  {
+   "v": "1.1",
+   "what": "DEPRECATED: удалял стены на Сплошная тонкая; замена — detect_marches_v2"
+  }
+ ]
+}

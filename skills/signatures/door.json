@@ -1,0 +1,48 @@
+{
+ "name": "door",
+ "version": "1.2",
+ "description": "две створки В-образно (leaf angle 25-150 град) на одной стене, <1300 мм -> ОДНА двустворчатая дверь. Соседние отдельные двери: створки параллельны (angle diff ~0) - НЕ склеиваются.",
+ "arc": {
+  "r_min": 450,
+  "r_max": 1400,
+  "sweep_min_deg": 45,
+  "hinge_snap": 300,
+  "jamb_snap": 400
+ },
+ "leaf_angled": {
+  "len_min": 450,
+  "len_max": 1400,
+  "ortho_exclude_deg": 8,
+  "hinge_snap": 300
+ },
+ "leaf_open180": {
+  "len_min": 450,
+  "len_max": 1400,
+  "ortho_within_deg": 8,
+  "hinge_snap": 300,
+  "wall_gap_behind": 120
+ },
+ "gap": {
+  "width_min": 400,
+  "width_max": 1800
+ },
+ "output": {
+  "doors": "[{x, y, width, angle, kind, confidence}] — двери проёмов",
+  "cabin_doors": "двери сантехкабинок — исключения",
+  "lift_doors": "двери лифтовой кабины — исключения",
+  "vent_shafts": "УГО вентшахт — исключения",
+  "review": "неуверенные кандидаты на разметку"
+ },
+ "leaf_pair": {
+  "pair_mid_dist": 1300,
+  "wall_angle_diff_deg": 15,
+  "len_min": 450,
+  "len_max": 1000,
+  "description": "две створки на одной стене -> ОДНА двустворчатая дверь: width = весь проём, один seal на всю ширину",
+  "max_total_width": 1800,
+  "leaf_angle_diff_min_deg": 25,
+  "leaf_angle_diff_max_deg": 150,
+  "enabled": false,
+  "note": "ОТКЛЮЧЕНО: склейка В-образных половинок конфликтует с сигнатурой вентшахт (тоже пара сегментов под углом), а по расстоянию склеивает соседние двери. Половинки остаются отдельными дверями — для запечатывания это не мешает (close_mm достраивает края проёма). Решение зафиксировано с пользователем."
+ }
+}

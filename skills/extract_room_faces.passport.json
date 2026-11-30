@@ -1,0 +1,12 @@
+{
+  "name": "extract_room_faces", "version": "1.0", "status": "legacy",
+  "category": "analyze",
+  "solves": "поиск помещений векторно (плоский граф граней)",
+  "triggers": ["кросс-чек контуров floodfill на чистой геометрии"],
+  "not_for": ["реальные планы с проёмами — ломается; rooms_by_floodfill основной"],
+  "input": {"dxf": "план", "params": ["door_gap", "min_area_m2", "max_area_m2"]},
+  "output": {"polygons": "[{label, points, area_m2}]"},
+  "recipes": [],
+  "verified_on": "floor1 (этлон маленького плана)",
+  "changelog": []
+}

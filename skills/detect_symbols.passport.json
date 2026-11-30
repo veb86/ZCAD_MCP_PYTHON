@@ -1,0 +1,22 @@
+{
+  "name": "detect_symbols", "version": "2.0", "status": "stable",
+  "category": "analyze",
+  "solves": "УГО (уровни, лестницы) + КОНТЕКСТНАЯ КАРТА крупных объектов (top-down): sanitary_block, vent_cell, lift_shaft/vk_node",
+  "triggers": [
+    "мусор в анализе стен (уровни/лестницы режут зоны)",
+    "первый этап распознавания: крупное -> контекст -> мелкое",
+    "нужны контексты для классификации дверей/УГО (detect_doors)"
+  ],
+  "not_for": ["контуры помещений (rooms_by_floodfill)", "названия комнат — там extract_explication"],
+  "input": {"dxf": "план", "params": ["level_pattern", "cluster_radius", "sanitary_link", "sanitary_min", "vk_cell_min/max"]},
+  "output": "exclude_symbols-контракт + contexts[]: {type: stairwell(symbol)/sanitary_block/vent_cell/lift_shaft/vk_node, bbox, confidence}",
+  "recipes": [
+    {"problem": "классификация мелкого", "how": "contexts -> detect_doors: cabin внутри sanitary_block, vent UGO внутри vent_cell"},
+    {"problem": "типы комнат", "how": "extract_explication: name по номеру -> lift_shaft из 'Шахта.*лифта' (1.11/1.12)"}
+  ],
+  "verified_on": "plan_clean (санблоки 3/3, вентячейки 3/3, лестницы 3 vs GT 2 — регрессия)",
+  "changelog": [
+    {"v": "2.0", "what": "контексты: sanitary_block (кластеры сантехники-INSERT), vent_cell (глухие ячейки 0.35-1.4 м, колонны отсеяны правилом 'центр на стене', вложенные квадраты=high), vk_node, lift_shaft (вложенные прямоугольники); прямоугольники собираются и из LINE"},
+    {"v": "1.2", "what": "рамки вокруг текста маркеров уровня"}
+  ]
+}

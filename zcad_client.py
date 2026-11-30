@@ -8,14 +8,19 @@ analysed in ``veb86/ZCAD_MCP_SERVER/docs/httpserver-analysis.md``):
   -> ``{"id", "status": "ok", "result"?: "<string>"}`` or ``{"id", "status": "error", "error"}``.
   Command errors usually come with HTTP 200; early dispatcher errors may have an empty id.
 
-Commands used by this client:
+Commands registered in the current ZCAD build (see docs/IPC_COMMANDS.md):
 
-* ``EXPORT [path.dxf]`` - saves the current drawing as DXF (configurable via
-  ``ZCAD_EXPORT_COMMAND``; a dedicated "export selection" command is to be agreed
-  with the Bridge - the existing ``EXPORT`` writes the whole drawing);
+* ``PING`` -> "pong" (availability);
+* ``POST /api/export_selection`` and ``EXPORT_SELECTION`` - selected-fragment DXF
+  export (PR #1479 contract; falls back to legacy ``EXPORT [path]`` = whole drawing);
+* ``LINE [x1,y1,x2,y2]`` / ``CIRCLE [x,y,r]`` - primitives (ARC/POLYLINE are stubs);
+* ``TEXT [x,y,text,height?]`` - text entity;
 * ``BEGIN_BATCH`` / ``BATCH_LINES [[[x1,y1,x2,y2], ...]]`` / ``END_BATCH`` - lines in one
   undo step (``ZCAD_DRAW_MODE=batch``, default);
-* ``LINE [x1,y1,x2,y2]`` - one line per request (``ZCAD_DRAW_MODE=line``).
+* ``INSERT_DEV [name,x,y,sx,sy,rot,[[p,v],...]]`` - insert device/block with typed
+  parameters (BOOLEAN_/INTEGER_/FLOAT_ prefixes);
+* ``SAVE`` / ``EXPORT [path.dxf]`` - file commands;
+* ``SPACE_ADD_ROOM`` / ``SPACE_ADD_POLY`` - space/room zones (one JSON-object arg).
 
 ``POLYLINE`` is a stub in the current Bridge ("not implemented yet"), so polylines
 are drawn as their line segments. The Bridge has no layer/colour arguments: the
@@ -28,6 +33,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import math
+import shutil
 import time
 import uuid
 from dataclasses import dataclass
@@ -149,14 +155,18 @@ class ZcadClient:
         await self._client.aclose()
 
     # ------------------------------------------------------------------ low level
-    async def _request(self, method: str, json_body: Any = None) -> Any:
+    async def _request(self, method: str, json_body: Any = None, path: str = "/ipc", timeout_sec: float | None = None) -> Any:
         started = time.monotonic()
         try:
-            response = await self._client.request(method, "/ipc", json=json_body)
+            response = await self._client.request(
+                method, path, json=json_body,
+                timeout=timeout_sec if timeout_sec is not None else httpx.USE_CLIENT_DEFAULT,
+            )
         except httpx.TimeoutException as exc:
             raise ZcadBridgeError(
                 "TIMEOUT",
-                f"ZCAD Bridge did not answer within {self.settings.bridge_timeout_sec:g} s; "
+                f"ZCAD Bridge did not answer {method} {path} within "
+                f"{timeout_sec if timeout_sec is not None else self.settings.bridge_timeout_sec:g} s; "
                 "the command may still be executed later by ZCAD",
             ) from exc
         except httpx.HTTPError as exc:
@@ -166,7 +176,7 @@ class ZcadClient:
                 "Start it in ZCAD with HTTPStart and check ZCAD_BRIDGE_URL.",
             ) from exc
         finally:
-            log.debug("bridge %s /ipc in %.3fs", method, time.monotonic() - started)
+            log.debug("bridge %s %s in %.3fs", method, path, time.monotonic() - started)
         try:
             data = response.json()
         except ValueError:
@@ -211,9 +221,57 @@ class ZcadClient:
         return {"ok": ok, "status": str(data.get("status")), "detail": data.get("message"), "url": self.settings.bridge_url}
 
     async def export_dxf(self, out_path: Path) -> dict[str, Any]:
-        """Ask ZCAD to write a DXF to ``out_path`` and wait until the file is complete."""
-        before = out_path.stat().st_mtime_ns if out_path.exists() else None
+        """Ask ZCAD to write the selection to ``out_path`` as DXF.
+
+        Uses ``POST /api/export_selection`` (zcadvelecAI PR #1479): ZCAD answers
+        only after the file is written and closed, so no blind file polling is
+        needed. Falls back to the legacy ``EXPORT [path]`` IPC command (whole
+        drawing + file polling) when the route does not exist in the build.
+        """
         out_path.parent.mkdir(parents=True, exist_ok=True)
+        body = {"out_path": str(out_path), "scope": "selection", "overwrite": True, "include_xdata": True}
+        wait_sec = self.settings.export_wait_sec
+        try:
+            data = await self._request("POST", body, path="/api/export_selection", timeout_sec=wait_sec + 10.0)
+        except ZcadBridgeError as exc:
+            if exc.code == "HTTP_ERROR" and exc.http_status == 404:
+                return await self._export_dxf_legacy(out_path)
+            raise
+        if data.get("ok") is not True:
+            error = data.get("error") if isinstance(data.get("error"), dict) else {}
+            code = str(error.get("code") or "EXPORT_FAILED")
+            message = str(error.get("message") or "unknown export error")
+            if code == "INVALID_PATH" and "root" in message.lower():
+                # The ZCAD process does not have our workspace in ZCAD_EXPORT_ROOT:
+                # export to the ZCAD default directory, then copy the file over.
+                data = await self._request("POST", {}, path="/api/export_selection", timeout_sec=wait_sec + 10.0)
+                if data.get("ok") is True and data.get("path"):
+                    source = Path(str(data["path"]))
+                    if source.is_file():
+                        shutil.copyfile(source, out_path)
+                        data = dict(data)
+                        data["path"] = str(out_path)
+                        data["file_size"] = out_path.stat().st_size
+            if data.get("ok") is not True:
+                raise ZcadBridgeError(code, f"export_selection: {message}")
+        path = Path(str(data.get("path") or out_path))
+        if not path.is_file() or path.stat().st_size == 0:
+            raise ZcadBridgeError("EXPORT_FAILED", f"ZCAD reported success but {path} is missing or empty")
+        answer: dict[str, Any] = {
+            "ok": True,
+            "path": str(path),
+            "entity_count": data.get("entity_count"),
+            "dxf_entity_count": data.get("dxf_entity_count"),
+        }
+        if data.get("bbox") is not None:
+            answer["bbox"] = data["bbox"]
+        if data.get("units") is not None:
+            answer["units"] = data["units"]
+        return answer
+
+    async def _export_dxf_legacy(self, out_path: Path) -> dict[str, Any]:
+        """Old builds: ``EXPORT [path]`` writes the whole drawing; wait for the file."""
+        before = out_path.stat().st_mtime_ns if out_path.exists() else None
         message = await self.execute(self.settings.export_command, [str(out_path)])
         await self._wait_for_file(out_path, before)
         return {"ok": True, "path": str(out_path), "bridge_result": message}

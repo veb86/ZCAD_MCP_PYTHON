@@ -1,0 +1,6 @@
+{
+  "description": "Renders the DXF drawing to a PNG image next to it using ezdxf + PyMuPDF: ezdxf pymupdf backend draws model space to a PDF page, PyMuPDF rasterizes it at the requested resolution. Params: out_path (default <dxf stem>.png), padding (model units, default 5% of size), max_size (pixel cap, default 2000), precision. Returns {path, width, height, pixels} — the AI client can then view the picture next to exact coordinates.",
+  "sha256": "807bf8c9551662cbdd63e23c6646c13468785fe7f36b63188885f5c9ef681b3c",
+  "updated_at": 1795712042.9430869,
+  "created_at": 1795712042.9430869
+}

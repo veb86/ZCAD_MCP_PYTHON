@@ -1,0 +1,19 @@
+{
+  "name": "detect_lifts", "version": "1.0", "status": "stable",
+  "category": "analyze",
+  "solves": "шахты лифтов: имена из экспликации -> якорь маркера (выноска) -> КОНТУР помещения (мини-floodfill); fallback — геометрия в review",
+  "triggers": [
+    "этап 1.5 конвейера (после detect_boundary)",
+    "нужны шахты лифтов для зон/контекстов/расстановки",
+    "вытекание/слияние зон лифтов (кабина сливается с коридором)"
+  ],
+  "not_for": ["без границы здания на холсте (сначала detect_boundary)"],
+  "input": {"dxf": "canvas (с boundary)", "params": ["lift_pattern", "use_explication"]},
+  "output": "lifts[] (number, name, points|anchor, source, confidence) + review[]; наносит lift_shaft на холст",
+  "recipes": [
+    {"problem": "нет экспликации в выделении", "how": "fallback-геометрия -> review -> пользователь размечает кропы (dxf_crop)"},
+    {"problem": "контур не построен", "how": "confidence=low, только якорь; проверить close_mm/исключения"}
+  ],
+  "verified_on": "plan2_canvas (1.11=1.7 м2 контур кабины, 1.12=4.0 м2; урок 1.11 закрыт: контур помещения, не bbox точки)",
+  "changelog": [{"v": "1.0", "what": "две стратегии (экспликация->контур; геометрия->review), запись на холст"}]
+}

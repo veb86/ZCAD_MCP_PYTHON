@@ -1,0 +1,12 @@
+{
+  "name": "build_room_zone", "version": "1.0", "status": "legacy",
+  "category": "draw",
+  "solves": "построение запроса SPACE_ADD_ROOM по 4 лучам от якоря (прямоугольные комнаты)",
+  "triggers": ["одна прямоугольная комната вручную"],
+  "not_for": ["не-прямоугольные формы — points вручную"],
+  "input": {"dxf": "план", "params": ["label", "inset", "max_room_size"]},
+  "output": {"request": "{points, number, name?, category?}"},
+  "recipes": [],
+  "verified_on": "floor1",
+  "changelog": []
+}

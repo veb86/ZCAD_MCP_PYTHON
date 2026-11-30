@@ -1,0 +1,6 @@
+{
+  "description": "Builds a SPACE_ADD_ROOM request for a room: finds the room anchor (marker circle + leader line on marker layers), casts 4 rays from the anchor against wall segments (all non-marker layers) to find the enclosing contour, returns the ready request object {points, number, name?, category?, illumination?} to pass to zcad_execute(\"SPACE_ADD_ROOM\", [request]). Params: label (room number as in plan, e.g. \"0.19\"), number/name/category/illumination (optional overrides), max_room_size, inset.",
+  "sha256": "6c9fc4e13219a58425369fb0faa60d1f3fe81c1c45ed0c0750c23812e3525233",
+  "updated_at": 1795888404.826848,
+  "created_at": 1795888404.826848
+}

@@ -1,0 +1,12 @@
+{
+  "name": "draw_lines_dxf", "version": "1.0", "status": "legacy",
+  "category": "draw",
+  "solves": "рисование линий в DXF-файл оффлайн (без ZCAD) для проверки геометрии",
+  "triggers": ["визуализовать результат анализа поверх плана в файле"],
+  "not_for": ["отрисовка в ZCAD — там INSERT_DEV/BATCH_LINES/SPACE_ADD_ROOM"],
+  "input": {"params": ["lines", "layer", "color", "out_path"]},
+  "output": {"dxf": "файл с линиями"},
+  "recipes": [],
+  "verified_on": "floor1",
+  "changelog": []
+}

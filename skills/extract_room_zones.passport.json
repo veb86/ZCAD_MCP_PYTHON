@@ -1,0 +1,12 @@
+{
+  "name": "extract_room_zones", "version": "1.0", "status": "legacy",
+  "category": "analyze",
+  "solves": "маркеры помещений: точка = дальний конец выноски; классификация 1.xx как служебных",
+  "triggers": ["маркер вынесен за пределы помещения и floodfill его теряет", "нужна точка-якорь помещения"],
+  "not_for": ["поиск контуров (rooms_by_floodfill)"],
+  "input": {"dxf": "план", "params": ["marker_layer", "any_text", "cluster_dist"]},
+  "output": {"markers": "[{label,x,y}] + service[] + clusters[]"},
+  "recipes": [{"problem": "no_marker в floodfill", "how": "взять anchor отсюда как candidates"}],
+  "verified_on": "floor1 (этап 0)",
+  "changelog": []
+}

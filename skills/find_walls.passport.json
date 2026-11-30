@@ -1,0 +1,20 @@
+{
+  "name": "find_walls", "version": "1.2", "status": "stable",
+  "category": "analyze",
+  "solves": "оси (центральные линии) стен по парам параллельных граней с перекрытием",
+  "triggers": [
+    "нужны оси/центральные линии стен",
+    "вытекание зоны при floodfill — запечатать контур осями (BATCH_LINES толщиной стены вдоль осей)",
+    "оценка парности/толщины стен, отделка vs стена",
+    "оси как основа кабельных трасс"
+  ],
+  "not_for": ["кривые стены (orthogonal_only)", "самостоятельный поиск помещений (rooms_by_floodfill)"],
+  "input": {"dxf": "план", "params": ["min_wall", "max_wall", "layers", "merge_gap", "join_corners", "dedup_offset", "cluster_drop"]},
+  "output": {"segments": "[{x1,y1,x2,y2,confidence}]"},
+  "recipes": [
+    {"problem": "leak зоны", "how": "оси вокруг разрыва -> нарисовать линии стен вдоль осей -> floodfill повторно"},
+    {"problem": "длинный коридор без стен в растре", "how": "оси как виртуальные стены"}
+  ],
+  "verified_on": "floor1 (этап 1)",
+  "changelog": [{"v": "1.2", "what": "join_corners с trim, cluster_drop для узлов"}]
+}

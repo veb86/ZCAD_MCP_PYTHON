@@ -1,0 +1,12 @@
+{
+  "name": "fill_device_db", "version": "1.0", "status": "stable",
+  "category": "db",
+  "solves": "upsert устройства (категория/серия/параметры) в Grist БД BD_ZCAD.grist",
+  "triggers": ["заполнить карточку устройства в БД по ссылке/данным"],
+  "not_for": [],
+  "input": {"params": ["device_json", "db_path(АБСОЛЮТНЫЙ!)", "mode", "dry_run"]},
+  "output": {"ok": "статус upsert"},
+  "recipes": [],
+  "verified_on": "BD_ZCAD.grist",
+  "changelog": []
+}

@@ -1,0 +1,19 @@
+{
+  "name": "detect_boundary", "version": "1.0", "status": "stable",
+  "category": "analyze",
+  "solves": "внешний контур здания, записанный НА ПЛАН (полилиния ZCAD_ANALYSIS_BOUNDARY + XDATA) — первый шаг конвейера, downstream-скиллы получают ограничение автоматически",
+  "triggers": [
+    "ПЕРВЫЙ шаг анализа любого фрагмента (обрезанные края выделения)",
+    "вытекания зон за границы здания",
+    "нужно ограничить область анализа без переписывания скиллов"
+  ],
+  "not_for": ["контуры помещений (rooms_by_floodfill)"],
+  "input": {"dxf": "план", "params": ["out (новый файл, обязателен!)", "wall_hints", "px_mm", "close_mm", "simplify_mm"]},
+  "output": {"path": "новый DXF = исходник + контур", "bbox": "здание", "perimeter_m": ".."},
+  "recipes": [
+    {"problem": "весь пайплайн", "how": "detect_boundary(out=plan_B.dxf) -> detect_symbols/detect_doors/rooms_by_floodfill(ЭТОТ файл) -> контур работает как стена автоматически"},
+    {"problem": "контур неверен", "how": "пользователь правит полилинию руками в ZCAD (обычная LWPOLYLINE) и перезапускает"}
+  ],
+  "verified_on": "plan_h -> plan_h_B (контур 28 вершин периметр 172.9м; floodfill 20/27 в 15% эксплики)",
+  "changelog": [{"v": "1.0", "what": "силуэт стен (close 4м + заливка дыр), внешний контур, DP 250мм; слой ZCAD_ANALYSIS_BOUNDARY, XDATA ZCAD_ANALYSIS=building_boundary"}]
+}

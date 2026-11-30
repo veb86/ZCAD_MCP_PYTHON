@@ -301,6 +301,26 @@ python examples/mock_zcad_bridge.py --port 5000        # терминал 1: moc
 npx @modelcontextprotocol/inspector python server.py   # терминал 2: MCP Inspector (ZCAD_BRIDGE_URL по умолчанию :5000)
 ```
 
+## Документация по сценариям
+
+- `docs/TOOLS.md` — **каталог инструментов** (роли, статусы, пайплайны,
+  правила ведения). Читается первым при новой задаче.
+- `docs/SYMPTOMS.md` — **матрица симптомов → кандидаты-инструменты** —
+  механизм, защищающий от «забытых инструментов» (оркестрация по флагам).
+- `docs/DATA_CONTRACTS.md` — единые JSON-форматы между скиллами.
+- `docs/ROOM_ZONES_PLAYBOOK.md` — зоны помещений + пожарные извещатели:
+  пайплайн, параметры, грабли (ARC-стены, УГО, маркеры-INSERT, масштабы,
+  INSERT_DEV ×2, методика расстановки designer/universal с гарантиями).
+- `docs/IPC_COMMANDS.md` — каталог команд ZCAD Bridge.
+
+## Паспорта инструментов
+
+Рядом с каждым скиллом `skills/<name>.passport.json`: version, status,
+triggers (когда применять), not_for, input/output, recipes (связки),
+verified_on, changelog. `<name>.meta.json` — служебный кэш воркера,
+не трогать. Правило: инструмент не зарегистрирован, пока нет паспорта
+и строки в SYMPTOMS.md.
+
 ## Phase 2 (не входит в MVP)
 
 Жёсткая песочница скиллов; пагинация кандидатов; MCP resource `dxf://current/summary`; версионирование скиллов;

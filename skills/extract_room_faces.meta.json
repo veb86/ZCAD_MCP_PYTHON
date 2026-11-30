@@ -1,0 +1,6 @@
+{
+  "description": "Pass A room detection: builds the planar graph of wall segments (orthogonal, non-marker layers), closes door gaps (virtual edges between collinear dangling ends <= door_gap), extracts minimal faces via clockwise traversal, classifies faces by marker containment (circle centers), returns room polygons {label, points, area_m2, centroid} ready for SPACE_ADD_ROOM. Reports unmarked faces (corridors/shafts) and multi-marker faces.",
+  "sha256": "a82cd50dc4f36ddffb14b767cee0cb16f4340c4cdfda13bb9d06f0093b464dba",
+  "updated_at": 1795889490.018053,
+  "created_at": 1795889490.018053
+}

@@ -1,0 +1,17 @@
+{
+  "name": "dxf_annotate", "version": "1.0", "status": "stable",
+  "category": "io",
+  "solves": "размеченная карта ВСЕГО плана: векторные рамки/точки/линии + текст-подписи (в мм), рендер из вектора в высоком dpi — рамки не съезжают",
+  "triggers": [
+    "сводная карта результата распознавания (контексты, двери, review)",
+    "любая эскалация: показать объект в масштабе плана с подписью"
+  ],
+  "not_for": ["кроп детали (dxf_crop)", "рендер без разметки (dxf_to_png)"],
+  "input": {"params": ["annotations[] (rect/point/line + label + color ACI)", "dpi", "text_height_mm", "out"]},
+  "output": {"path": "PNG всего плана с аннотациями"},
+  "recipes": [
+    {"problem": "итоги иерархии", "how": "detect_symbols contexts + detect_doors -> annotations -> карта + легенда в сообщении"}
+  ],
+  "verified_on": "plan_h (карта иерархии)",
+  "changelog": [{"v": "1.0", "what": "на основе dxf_crop: Importer + векторные аннотации + TEXT в мм"}]
+}

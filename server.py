@@ -226,6 +226,28 @@ def build_server(
         return await _acall("zcad_status", zcad.status)
 
     @server.tool()
+    async def zcad_execute(cmd: str, args_json: str = "[]") -> dict[str, Any]:
+        """Run any registered ZCAD HTTP IPC command (POST /ipc).
+
+        cmd: command name, e.g. "PING", "INSERT_DEV", "TEXT", "SAVE", "EXPORT",
+             "BEGIN_BATCH" / "BATCH_LINES" / "END_BATCH", "SPACE_ADD_ROOM".
+        args_json: JSON array of positional args exactly as the command expects
+                   (default "[]").
+        Answer: {ok, cmd, result?} on success; {ok: false, error, error_code} on
+        command/transport error. See docs/IPC_COMMANDS.md for the command catalog.
+        """
+
+        async def do() -> dict[str, Any]:
+            command = str(cmd or "").strip().upper()
+            if not command:
+                return {"ok": False, "error": "cmd is empty"}
+            args = _parse_json_arg(args_json, "args_json", list)
+            message = await zcad.execute(command, args)
+            return {"ok": True, "cmd": command, "result": message}
+
+        return await _acall("zcad_execute", do, cmd=cmd, json_chars=len(str(args_json)))
+
+    @server.tool()
     async def zcad_export_selection(out_path: str | None = None) -> dict[str, Any]:
         """Ask ZCAD to export the drawing fragment to DXF and make it the current DXF.
 
@@ -240,9 +262,12 @@ def build_server(
             exported = await zcad.export_dxf(target)
             workspace.set_current_dxf(target)
             answer: dict[str, Any] = {"ok": True, "path": str(target), "size": target.stat().st_size}
-            bbox = read_header_extents(target)
+            bbox = exported.get("bbox") or read_header_extents(target)
             if bbox:
                 answer["bbox"] = bbox
+            for key in ("entity_count", "dxf_entity_count", "units"):
+                if exported.get(key) is not None:
+                    answer[key] = exported[key]
             if exported.get("bridge_result"):
                 answer["detail"] = exported["bridge_result"]
             return answer

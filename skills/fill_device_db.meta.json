@@ -1,0 +1,6 @@
+{
+  "description": "Inserts/updates an electrical device in BD_ZCAD.grist (Grist/SQLite). Input: structured device JSON (parsed from a manufacturer page by the AI client - network is forbidden in skills). Upserts Category (+parent), Series, Parameters, CategoryParameters, Devices and DeviceParameters (value by data_type). Params: device_json, db_path, mode (upsert|insert|update), dry_run. Returns created/updated ids and warnings.",
+  "sha256": "2c0f3ed2cc502182e6d0dc929800d1b656321e34141f5ea8c27d6bc108d931e4",
+  "updated_at": 1795637923.7448645,
+  "created_at": 1795637923.7448645
+}

@@ -1,0 +1,12 @@
+{
+  "name": "init_canvas", "version": "1.0", "status": "stable",
+  "category": "io",
+  "solves": "единый файл анализа: копия выгрузки ZCAD -> plan.dxf; все скиллы читают и сохраняют его",
+  "triggers": ["начало анализа нового выделения", "сброс холста к чистому плану"],
+  "not_for": ["анализ геометрии"],
+  "input": {"params": ["src (default workspace/plan_clear.dxf)", "dst (default workspace/plan.dxf)"]},
+  "output": {"path": "абсолютный путь dst", "layers": "список слоёв"},
+  "recipes": [{"problem": "начать анализ", "how": "init_canvas() -> detect_boundary(dxf=dst) -> этапы 1.5-5 на dst"}],
+  "verified_on": "plan3",
+  "changelog": [{"v": "1.0", "what": "копирование src->dst + статистика"}]
+}

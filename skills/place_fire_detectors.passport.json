@@ -1,0 +1,19 @@
+{
+  "name": "place_fire_detectors", "version": "3.0", "status": "stable",
+  "category": "place",
+  "solves": "расстановка точечных пожарных извещателей по СП 484.1311500.2020 (Изм.1) с гарантиями и self-check",
+  "triggers": ["расставить дымовые/тепловые извещатели", "расставить ИПР", "проверить чужую расстановку (quality-отчёт)"],
+  "not_for": ["высота >12 м (нужны линейные/аспирационные)", "учёт балок/вентиляции (нет данных в DXF — спросить)"],
+  "input": {"dxf": "план со зонами spaceRoom", "params": ["radius_smoke", "radius_heat", "algorithm(A/C)", "heat_rooms", "mode(auto/designer/universal)", "with_hand", "corridor_rooms", "margin_target"]},
+  "output": "devices-контракт + quality{} (margin_max<=1.0 покрыто, flags)",
+  "recipes": [
+    {"problem": "коридор криво", "how": "auto: низкоплотные/вытянутые зоны уходят в universal (ось по DT)"},
+    {"problem": "вставка в ZCAD", "how": "INSERT_DEV coords ÷2, scale 100 (М1:200), контрольная точка"}
+  ],
+  "verified_on": "plan_v5 (эталон проектировщика подтверждён)",
+  "changelog": [
+    {"v": "3.0", "what": "гарантии: designer-gate worst<=0.95R + пустые сегменты->universal; quality-флаги"},
+    {"v": "2.0", "what": "двухрежимность designer/universal, ИПР, отказ от жадной досыпи"},
+    {"v": "1.0", "what": "ячейки R=6,4 по эталону"}
+  ]
+}

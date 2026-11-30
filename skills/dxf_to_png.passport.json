@@ -1,0 +1,12 @@
+{
+  "name": "dxf_to_png", "version": "1.1", "status": "stable",
+  "category": "io",
+  "solves": "рендер DXF в PNG (ezdxf+pymupdf), белый фон, белое->чёрное, толщины",
+  "triggers": ["шаг 0: показать план пользователю перед анализом", "визуализация результата"],
+  "not_for": [],
+  "input": {"params": ["dpi", "out"]},
+  "output": {"png": "путь, extents"},
+  "recipes": [],
+  "verified_on": "все планы",
+  "changelog": [{"v": "1.1", "what": "толщины RELATIVE, цвета сохраняются"}]
+}

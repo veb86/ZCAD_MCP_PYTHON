@@ -1,0 +1,16 @@
+{
+  "name": "library_add", "version": "1.0", "status": "stable",
+  "category": "io",
+  "solves": "пополнение embedding-памяти: tight vector-кrop -> вектор -> дедуп -> запись с provenance",
+  "triggers": [
+    "ответ человека на кроп разметки («да, лестница»)",
+    "VLM-подтверждённый accept (серебро)",
+    "пропущенный объект: library_add(bbox, label) — «объяснить памяти»"
+  ],
+  "not_for": ["поиск объектов"],
+  "input": {"params": ["bbox [x1,y1,x2,y2] ИЛИ png", "label (обяз.)", "provenance (human/vlm/bootstrap)", "dxf (источник для bbox)", "dedup (0.05)"]},
+  "output": {"added": "bool", "dist_nearest": "расстояние до ближайшего образца", "library_size": "размер после"},
+  "recipes": [{"problem": "марш пропущен", "how": "library_add(bbox=<фрагмент>, label=stair, provenance=human) — knn без переобучения, работает на следующем плане"}],
+  "verified_on": "plan3 (14 образцов, дедуб 2 дубликата)",
+  "changelog": [{"v": "1.0", "what": "crop через dxf_crop detail_only, дедуб <0.05, provenance, картинки в library/"}]
+}

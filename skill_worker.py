@@ -47,7 +47,7 @@ DENIED_EVENTS = frozenset(
     {
         "subprocess.Popen", "os.system", "os.exec", "os.posix_spawn", "os.spawn",
         "os.fork", "os.forkpty", "os.startfile", "os.kill", "os.killpg", "pty.spawn",
-        "os.add_dll_directory", "webbrowser.open", "urllib.Request", "http.client.connect",
+        "webbrowser.open", "urllib.Request", "http.client.connect",
         "ftplib.connect", "smtplib.connect", "poplib.connect", "imaplib.open", "telnetlib.Telnet.open",
     }
 )
@@ -205,6 +205,13 @@ def main() -> int:
 
     read_roots = [request["workspace"], request["skills_dir"]]
     read_roots += [p for p in sys.path if p]
+    # Text rendering (PyMuPDF/ezdxf) needs read-only access to system fonts.
+    for env in ("SystemRoot", "WINDIR"):
+        root = os.environ.get(env)
+        if root:
+            fonts = os.path.join(root, "Fonts")
+            if os.path.isdir(fonts):
+                read_roots.append(fonts)
     read_roots += [sys.prefix, sys.base_prefix, sys.exec_prefix]
     install_guard(request["workspace"], read_roots, [dxf_path, skill_path])
 

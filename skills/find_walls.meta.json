@@ -1,0 +1,6 @@
+{
+  "description": "Detects walls from fragmented plan DXF: groups straight segments (LINE + polyline parts) by direction, pairs parallel lines whose distance is in [min_wall, max_wall] (default 100..800 units) with sufficient overlap, computes each wall axis (midline of the pair over the overlap interval). Returns wall list {axis, thickness, length, angle_deg, layers} and axis segments {x1,y1,x2,y2} suitable for zcad_draw_lines. Params: min_wall, max_wall, angle_tol_deg, min_overlap, min_length, layers, precision.",
+  "sha256": "91cecf15738fc23f1b4bc794207242b4404b3ffd47f0680ed58d7cfc4635bdd0",
+  "updated_at": 1795639013.1244774,
+  "created_at": 1795639013.1244774
+}

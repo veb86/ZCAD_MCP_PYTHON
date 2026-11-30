@@ -1,0 +1,6 @@
+{
+  "description": "Draws line segments INTO the DXF file itself via ezdxf (no ZCAD needed): adds LINE entities on a given layer/ACI color, saves the file in place (or to out_path). Input: lines JSON [{x1,y1,x2,y2}...] (same format find_walls returns in result.axes). Params: lines, layer (default IM_ANALYSIS), color (ACI, default 1), out_path (default: overwrite the input DXF).",
+  "sha256": "111ca247d3e3bd6709951e45772f2d5e8c6106c365d86e113aeec1ac84741b7c",
+  "updated_at": 1795717586.8405464,
+  "created_at": 1795717586.8405464
+}

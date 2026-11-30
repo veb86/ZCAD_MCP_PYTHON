@@ -1,0 +1,6 @@
+{
+  "description": "Pass B room detection (raster, gap-robust): rasterizes wall segments to a binary image, seals door/window gaps by morphological closing, flood-fills from each room marker (leader anchor, fallback circle center), traces the region contour (Moore), snaps vertices to wall coordinates and returns room polygons {label, points, area_m2} for SPACE_ADD_ROOM. Robust where the vector face-extraction fails (staggered door reveals, gaps). Params: px_per_mm, close_mm, label (single room) or all.",
+  "sha256": "8e1905dd42dba1ea2576072214866e5cf5e12578208da093281a652673f5ceff",
+  "updated_at": 1795889674.6538665,
+  "created_at": 1795889674.6538665
+}

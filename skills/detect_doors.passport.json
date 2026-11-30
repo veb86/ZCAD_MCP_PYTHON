@@ -1,0 +1,59 @@
+{
+ "name": "detect_doors",
+ "version": "1.3",
+ "status": "stable",
+ "category": "analyze",
+ "solves": "детекция дверей по геометрической сигнатуре (без слоёв) + классификация ложных классов (cabin_door, vent_shaft, lift_door)",
+ "triggers": [
+  "вытекание зон из-за дверей (запечатать проёмы точно)",
+  "снизить close_mm в floodfill (реальные проходы не закрывать)",
+  "мусор в растре: вентшахты, кабинки, двери лифтов"
+ ],
+ "not_for": [
+  "двери без створок и без дуг (голый разрыв стены) — не видит",
+  "план с дугами открывания — сигнатура arc в door.json"
+ ],
+ "input": {
+  "dxf": "план",
+  "params": [
+   "signature_dir",
+   "wall_layers",
+   "exclude_symbols (detect_symbols)",
+   "exclude_expand"
+  ]
+ },
+ "output": "{doors[], cabin_doors[], lift_doors[], vent_shafts[], review[]} — review = подтверждение пользователем (кабинки и пр.)",
+ "recipes": [
+  {
+   "problem": "leak зон",
+   "how": "detect_doors -> rooms_by_floodfill seal_doors=doors (линии в проёмы) + close_mm 300"
+  },
+  {
+   "problem": "мусор у лестниц",
+   "how": "exclude_symbols (detect_symbols) — обязательный параметр"
+  }
+ ],
+ "verified_on": "plan_clean (ground truth 51 объект, precision/recall 100/100 по door+vent, cabin в review)",
+ "changelog": [
+  {
+   "v": "1.1",
+   "what": "классификатор по сигнатурам (signatures/*.json): vent_shaft (угловая пара), cabin->review, lift гвард min_width; open180-створки вдоль стен; exclude_symbols"
+  },
+  {
+   "v": "1.0",
+   "what": "кандидаты по дуге/створке, контакт-листы для разметки"
+  },
+  {
+   "v": "1.2",
+   "what": "wall_angle в каждой двери (для seal_doors); skip-self в near_wall_line восстановлен (потерялся в v1.1)"
+  },
+  {
+   "v": "1.3",
+   "what": "двустворчатые двери: половинки остаются ОТДЕЛЬНЫМИ дверями (решение с пользователем) — для запечатывания не мешает, close_mm достраивает края проёма. Склейка leaf_pair отключена: по расстоянию склеивает соседние двери, по В-углу конфликтует с сигнатурой вентшахт. Проверено: recall 39/39, vent 6/6"
+  },
+  {
+   "v": "1.4",
+   "what": "seal-линия вдоль стены в створе проёма: угол от геометрии (дуга открывания -> пара торцов стен -> wall_angle fallback); чужие слои холста исключены из стен"
+  }
+ ]
+}
